@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 1. PRIMARY SEO META -->
+  <title>Pooling Idle GPUs with Swago Bridge — The Swago Stack</title>
+  <meta name="description"
+    content="How Swago Bridge lets developers share idle GPUs in a workspace through one OpenAI-compatible API, and what GPU pooling really means and doesn't.">
+  <meta name="author" content="Gokul G">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://theswagostack.in/blog/gpu-pooling-swago-bridge.html">
+
+  <meta name="theme-color" content="#F8F6EF">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+
+  <!-- 2. OPEN GRAPH -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="The Swago Stack">
+  <meta property="og:title" content="Pooling Idle GPUs with Swago Bridge">
+  <meta property="og:description"
+    content="How Swago Bridge lets developers share idle GPUs in a workspace through one OpenAI-compatible API, and what GPU pooling really means and doesn't.">
+  <meta property="og:url" content="https://theswagostack.in/blog/gpu-pooling-swago-bridge.html">
+  <meta property="og:image" content="https://theswagostack.in/assets/mountain-hero.jpg">
+  <meta property="og:image:alt" content="Minimalist misty mountain horizon — The Swago Stack">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:modified_time" content="2026-11-29">
+  <meta property="article:author" content="https://gokulg.space/">
+  <meta property="article:tag" content="AI Infrastructure">
+
+  <!-- 3. TWITTER / X CARD -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pooling Idle GPUs with Swago Bridge">
+  <meta name="twitter:description"
+    content="How Swago Bridge lets developers share idle GPUs in a workspace through one OpenAI-compatible API, and what GPU pooling really means and doesn't.">
+  <meta name="twitter:image" content="https://theswagostack.in/assets/mountain-hero.jpg">
+
+  <!-- 4. STRUCTURED DATA -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "headline": "Pooling Idle GPUs with Swago Bridge",
+        "description": "How Swago Bridge lets developers share idle GPUs in a workspace through one OpenAI-compatible API, and what GPU pooling really means and doesn't.",
+        "image": "https://theswagostack.in/assets/mountain-hero.jpg",
+        "datePublished": "2026-11-29",
+        "dateModified": "2026-11-29",
+        "author": {
+          "@type": "Person",
+          "name": "Gokul G",
+          "url": "https://gokulg.space/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "The Swago Stack",
+          "url": "https://theswagostack.in/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://theswagostack.in/blog/gpu-pooling-swago-bridge.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "The Swago Stack",
+            "item": "https://theswagostack.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Writing",
+            "item": "https://theswagostack.in/blog/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Pooling Idle GPUs with Swago Bridge",
+            "item": "https://theswagostack.in/blog/gpu-pooling-swago-bridge.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Performance: shared cached fonts & stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand" aria-label="The Swago Stack home">
+        <svg class="brand-mark" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+          <path d="M2 18L10.5 5.5L16.5 13.5L20 9L26 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="21.5" cy="4.2" r="1.6" fill="var(--accent)" />
+        </svg>
+        <span class="brand-name">The Swago Stack</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html#story">Story</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="index.html" aria-current="page">Writing</a>
+        <span class="nav-sep" aria-hidden="true">&middot;</span>
+        <a href="https://gokulg.space/" class="nav-maker" target="_blank" rel="noopener noreferrer">
+          by Gokul G
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="article-wrap">
+    <article class="article-container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Writing</a>
+        <span aria-hidden="true">/</span>
+        <span>Note</span>
+      </nav>
+
+      <!-- 5. ARTICLE HEADER -->
+      <header class="article-header">
+        <div class="article-meta">
+          <span class="article-tag">AI Infrastructure</span>
+          <span aria-hidden="true">&middot;</span>
+          <time datetime="2026-11-29">Nov 29, 2026</time>
+          <span aria-hidden="true">&middot;</span>
+          <span data-reading-time>9 min read</span>
+        </div>
+
+        <h1 class="article-title">Pooling Idle GPUs with Swago Bridge</h1>
+        <p class="article-subtitle">
+          Not every developer needs a data center. Some already have a GPU sitting idle on their desk, and a teammate
+          who could use it.
+        </p>
+      </header>
+
+      <!-- 6. ARTICLE BODY -->
+      <div class="prose">
+        <p>
+          Compute is becoming one of the most valuable resources in the AI era.
+        </p>
+        <p>
+          The companies with access to massive GPU clusters have a significant advantage. They can train, fine-tune, and
+          serve models at a scale that most individual developers simply cannot afford. But I think there is another
+          side to this story that is worth exploring.
+        </p>
+        <p>
+          Not every developer needs a data center. Some developers already have GPUs sitting on their desks.
+        </p>
+        <p>
+          A gaming laptop with an RTX 3050, an RTX 3070 desktop, or even a newer GPU might be enough to run several
+          useful local AI workloads. With quantization and optimized inference engines, it is possible to run models
+          that would otherwise require much more powerful hardware.
+        </p>
+        <p>
+          But there is still a limitation: these resources are isolated.
+        </p>
+        <p>
+          A developer might have a GPU that is sitting idle most of the day, while another developer on the same team
+          struggles to run a local model because they don't have GPU hardware.
+        </p>
+        <p>
+          What if we could share these resources?
+        </p>
+
+        <h2 id="the-idea-behind-gpu-pooling">The idea behind GPU pooling</h2>
+        <p>
+          I am not trying to compete with large cloud providers or build a distributed GPU cluster capable of training
+          massive models. That is a completely different problem.
+        </p>
+        <p>
+          Instead, I built <a href="https://sbridge.theswagostack.in/" target="_blank" rel="noopener noreferrer">Swago
+            Bridge</a> for a smaller, more practical use case: allowing a group of developers to share their GPU
+          resources securely within a workspace.
+        </p>
+        <p>Consider a team of three developers.</p>
+        <ul>
+          <li>User A owns a machine with an RTX 3070.</li>
+          <li>User B owns a machine with an RTX 3050.</li>
+          <li>User C doesn't have a GPU.</li>
+        </ul>
+        <p>
+          Today, User A and User B can run local models on their machines, but User C cannot easily access those
+          resources.
+        </p>
+        <p>
+          With Swago Bridge, User A and User B can register their machines into a shared workspace. User C can then send
+          inference requests through an API without needing a GPU on their own machine.
+        </p>
+        <p>
+          The GPUs remain on their respective machines. Swago Bridge connects these resources and makes them accessible
+          through a shared API.
+        </p>
+
+        <h2 id="what-is-swago-bridge">What is Swago Bridge?</h2>
+        <p>
+          <a href="https://sbridge.theswagostack.in/" target="_blank" rel="noopener noreferrer">Swago Bridge</a> is a
+          lightweight GPU resource-sharing layer for developers.
+        </p>
+        <p>
+          It lets developers register their local machines into a workspace and expose their locally running AI
+          inference engines through a centralized API.
+        </p>
+        <p>
+          The coordinator acts as the entry point for API requests, while the node agents manage the communication
+          between the coordinator and the machines hosting the models.
+        </p>
+        <p>The architecture looks like this:</p>
+
+        <figure>
+          <svg viewBox="0 0 720 360" role="img" aria-labelledby="arch-title arch-desc"
+            xmlns="http://www.w3.org/2000/svg"
+            style="width:100%;height:auto;font-family:'JetBrains Mono',monospace;font-size:13px;">
+            <title id="arch-title">Swago Bridge architecture</title>
+            <desc id="arch-desc">A developer without a GPU calls the Swago Coordinator, which uses workspace and routing
+              to reach three nodes, each running a local model.</desc>
+            <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="230" y="10" width="260" height="40" rx="6" />
+              <rect x="230" y="85" width="260" height="40" rx="6" />
+              <rect x="230" y="160" width="260" height="40" rx="6" />
+              <rect x="20" y="235" width="200" height="40" rx="6" />
+              <rect x="260" y="235" width="200" height="40" rx="6" />
+              <rect x="500" y="235" width="200" height="40" rx="6" />
+              <rect x="20" y="310" width="200" height="38" rx="6" />
+              <rect x="260" y="310" width="200" height="38" rx="6" />
+              <rect x="500" y="310" width="200" height="38" rx="6" />
+              <path d="M360 50V85M360 125V160" />
+              <path d="M360 200V218H120V235M360 200V235M360 200V218H600V235" />
+              <path d="M120 275V310M360 275V310M600 275V310" />
+            </g>
+            <g fill="currentColor" text-anchor="middle">
+              <text x="360" y="035">Developer without GPU</text>
+              <text x="360" y="110">Swago Coordinator</text>
+              <text x="360" y="185">Workspace &amp; Routing</text>
+              <text x="120" y="260">Node 1 · RTX 3070</text>
+              <text x="360" y="260">Node 2 · RTX 3050</text>
+              <text x="600" y="260">Node 3 · RTX 4070</text>
+              <text x="120" y="334">Local Model</text>
+              <text x="360" y="334">Local Model</text>
+              <text x="600" y="334">Local Model</text>
+            </g>
+          </svg>
+          <figcaption>A client without a GPU talks to the coordinator, which routes requests to nodes in the workspace.
+          </figcaption>
+        </figure>
+
+        <p>
+          Each node is a developer's machine, which could be a desktop, laptop, or even a server.
+        </p>
+        <p>
+          The coordinator manages workspace membership, node availability and request routing. The node agent
+          communicates with the local inference engine and executes the requests routed to it.
+        </p>
+        <p>
+          The goal is to make these resources feel like a shared inference pool rather than separate machines.
+        </p>
+
+        <h2 id="workspaces">1. Workspaces: the foundation of resource sharing</h2>
+        <p>
+          Swago Bridge is designed around workspaces.
+        </p>
+        <p>
+          Rather than allowing every registered machine to become globally accessible, nodes belong to a workspace. This
+          gives developers a way to organize and control which machines participate in a shared resource pool.
+        </p>
+        <p>
+          A developer can create a workspace and invite other machines to participate in it.
+        </p>
+        <p>For example, a workspace could contain:</p>
+        <ul>
+          <li>A Windows machine running Ollama.</li>
+          <li>A Linux machine running vLLM.</li>
+          <li>A desktop running another OpenAI-compatible inference server.</li>
+        </ul>
+        <p>
+          Each node registers into the workspace using a key issued from the workspace.
+        </p>
+        <p>
+          This allows the coordinator to identify which workspace a node belongs to and which nodes are eligible for
+          routing.
+        </p>
+
+        <h2 id="node-enrollment">2. How does a node enroll?</h2>
+        <p>
+          I wanted the enrollment process to be simple enough that a developer doesn't need to configure an entire
+          distributed infrastructure just to share their GPU.
+        </p>
+        <p>The enrollment process follows a few steps.</p>
+
+        <p><strong>Step 1: Create a workspace</strong></p>
+        <p>
+          The workspace creator creates a workspace in the <a href="https://sbridge.theswagostack.in/" target="_blank"
+            rel="noopener noreferrer">Swago Bridge</a> console.
+        </p>
+
+        <p><strong>Step 2: Generate a key</strong></p>
+        <p>
+          The workspace creator generates a key from the console. Keys can be revoked immediately if a machine should no
+          longer participate.
+        </p>
+
+        <p><strong>Step 3: Configure the node</strong></p>
+        <p>The developer installs the node agent on their machine and saves the key once:</p>
+        <pre><code>swago-gpu-agent config add-authtoken &lt;YOUR_API_KEY&gt;</code></pre>
+
+        <p><strong>Step 4: Start the node agent</strong></p>
+        <pre><code>swago-gpu-agent start</code></pre>
+        <p>
+          The node agent connects out to the coordinator and registers itself. No inbound firewall ports are needed,
+          which matters for laptops and home networks.
+        </p>
+
+        <p><strong>Step 5: Discover local inference engines</strong></p>
+        <p>
+          The node agent detects supported local inference engines and their available models.
+        </p>
+        <p>
+          Supported engines include Ollama, llama.cpp and vLLM, along with other compatible inference servers.
+        </p>
+        <p>
+          Once the node is registered and healthy, the coordinator can consider it for incoming requests.
+        </p>
+        <p>
+          The experience I wanted is simple: configure the key, start the agent, and let Swago Bridge handle the rest.
+        </p>
+
+        <h2 id="local-inference-engines">3. Local inference engines</h2>
+        <p>
+          I didn't want Swago Bridge to become another model inference engine.
+        </p>
+        <p>
+          There are already excellent projects solving that problem.
+        </p>
+        <p>
+          Instead, Swago Bridge works as an integration layer that connects existing inference engines to a shared
+          workspace.
+        </p>
+        <p>
+          A developer could already be running a model through Ollama, llama.cpp or vLLM. The node agent connects to
+          that running instance and exposes its capabilities to the coordinator.
+        </p>
+        <p>This separation is important.</p>
+        <p>
+          The inference engine is responsible for loading models, managing GPU memory, executing inference and
+          generating tokens.
+        </p>
+        <p>
+          Swago Bridge is responsible for node registration, workspace management, communication, routing and making
+          those resources accessible to other authorized members.
+        </p>
+        <p>
+          That means developers can continue using the inference stack they prefer without having to change how they run
+          their models.
+        </p>
+
+        <h2 id="openai-compatible-api">4. OpenAI-compatible API</h2>
+        <p>
+          One of the things I wanted to avoid was introducing another proprietary API that developers would have to
+          learn.
+        </p>
+        <p>
+          The coordinator exposes an OpenAI-compatible API interface, making it easier to integrate with existing
+          applications, SDKs and tools that support the standard API format.
+        </p>
+        <p>
+          For example, a developer can configure an application with the Swago Bridge endpoint instead of pointing it
+          directly to a local inference server.
+        </p>
+
+        <pre><code>curl -X POST https://bend.theswagostack.in/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "qwen2.5:1.5b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Explain Java virtual threads"
+      }
+    ],
+    "stream": false
+  }'</code></pre>
+
+        <p>
+          Set <code>"stream": true</code> and the response is delivered as Server-Sent Events, token by token.
+        </p>
+        <p>
+          The coordinator receives the request, identifies the workspace, selects an appropriate available node and
+          forwards the request to the node hosting the requested model.
+        </p>
+        <p>The response is then returned to the client.</p>
+        <p>
+          From the client's perspective, it interacts with an API endpoint rather than directly communicating with
+          another developer's machine.
+        </p>
+        <p>
+          This is one of the reasons I think API compatibility matters. Developers should be able to experiment with
+          shared inference without rewriting their applications.
+        </p>
+
+        <h2 id="request-lifecycle">5. What happens when a request arrives?</h2>
+        <p>At a high level, the request lifecycle looks like this:</p>
+        <ol>
+          <li>The client sends a request to the coordinator.</li>
+          <li>The coordinator authenticates the API request and identifies the workspace.</li>
+          <li>The coordinator identifies nodes that can serve the requested model.</li>
+          <li>It selects an eligible node based on availability and routing policies.</li>
+          <li>The node agent forwards the request to its local inference engine.</li>
+          <li>The inference engine generates the response.</li>
+          <li>The response is returned through the coordinator to the client.</li>
+        </ol>
+        <p>
+          Routing has to consider more than whether a node is online. GPU memory, model availability, active requests,
+          queue length, latency and node health can all influence the decision. For example, a node that already has the
+          requested model loaded in VRAM can answer immediately, while a node that has to load it first makes the user
+          wait.
+        </p>
+        <p>This is where the project becomes more interesting from an engineering perspective.</p>
+        <p>
+          Finding a node is relatively straightforward. Managing a pool of heterogeneous machines and routing requests
+          without making the system unreliable is a much harder problem.
+        </p>
+
+        <h2 id="what-gpu-pooling-means">6. What GPU pooling actually means here</h2>
+        <p>I want to be clear about what I mean by GPU pooling.</p>
+        <p>
+          Swago Bridge does not combine the physical GPU memory of multiple machines into one unified GPU or make a
+          model that cannot fit on any individual GPU automatically fit across all of them.
+        </p>
+        <p>That would require a different distributed inference architecture.</p>
+
+        <aside class="note-callout">
+          <strong>The key distinction</strong>
+          The goal is to pool inference capacity, not GPU memory.
+        </aside>
+
+        <p>
+          If three machines are running compatible models, the coordinator can distribute independent inference requests
+          across those machines, subject to their availability and capabilities.
+        </p>
+        <p>
+          For example, if several developers are using the same model for different requests, those requests could be
+          routed to different nodes.
+        </p>
+        <p>
+          This can improve resource utilization when the workloads are suitable and the nodes are available.
+        </p>
+        <p>
+          But it doesn't mean that a single inference request will automatically become faster by using multiple GPUs
+          across multiple machines.
+        </p>
+        <p>That distinction matters.</p>
+
+        <h2 id="security-and-trust">7. Security and trust</h2>
+        <p>
+          Sharing GPU resources between developers introduces security concerns that cannot be ignored.
+        </p>
+        <p>
+          A node is essentially allowing another system to send inference requests to its local model. That means the
+          node owner should have control over what is exposed and how it is used.
+        </p>
+        <p>
+          Workspace membership alone should not be treated as a complete security boundary.
+        </p>
+        <p>The areas Swago Bridge needs to address include:</p>
+        <ul>
+          <li>Node-specific credentials that can be revoked.</li>
+          <li>Workspace-level authorization.</li>
+          <li>Secure communication between nodes and the coordinator.</li>
+          <li>No unrestricted access to the host machine through the node agent.</li>
+          <li>Restricted access to local inference endpoints.</li>
+          <li>Resource limits and request quotas.</li>
+          <li>Node owners being able to stop or disconnect their nodes.</li>
+          <li>Monitoring and visibility into requests and resource utilization.</li>
+        </ul>
+        <p>
+          The node agent should only expose the inference capabilities that the owner explicitly allows.
+        </p>
+        <p>
+          It should never become a general-purpose remote access mechanism to the host machine. This is also why the
+          node agent is open source under the MIT License: if it runs on your machine, you should be able to read
+          exactly what it does.
+        </p>
+        <p>
+          This is particularly important when nodes belong to different people rather than a single organization.
+        </p>
+
+        <h2 id="where-this-could-be-useful">8. Where this could be useful</h2>
+        <p>
+          I think this approach could be useful in smaller developer communities, student teams, research groups and
+          people experimenting with local AI.
+        </p>
+        <p>Imagine a group of developers who each have different hardware.</p>
+        <p>
+          Instead of every developer independently purchasing hardware or depending entirely on external APIs, they
+          could share their available inference capacity for workloads that make sense.
+        </p>
+        <p>
+          It could also be useful for experimenting with local AI development environments, internal tools, prototyping
+          and lightweight inference workloads.
+        </p>
+        <p>
+          There are still plenty of constraints around bandwidth, uptime, model compatibility and resource contention.
+          This isn't a replacement for dedicated infrastructure when reliability or performance requirements are high.
+        </p>
+        <p>
+          But for experimentation and collaborative development, I think the idea is worth exploring.
+        </p>
+
+        <h2 id="where-it-stands-today">9. Where Swago Bridge stands today</h2>
+        <p>
+          Swago Bridge already has the core components of this architecture in place.
+        </p>
+        <p>
+          The coordinator handles workspace-based node enrollment and provides an OpenAI-compatible API. Nodes can
+          connect through the node agent, discover supported local inference engines, and expose their available models
+          to the workspace.
+        </p>
+        <p>
+          The system also includes model-aware routing, request handling, streaming support and node health monitoring,
+          allowing the coordinator to route requests to participating nodes.
+        </p>
+        <p>
+          Secure node communication and workspace-based access are also part of the architecture, with the aim of making
+          resource sharing manageable without exposing the underlying machines directly.
+        </p>
+        <p>
+          There is still room to improve scheduling, resource utilization and the overall experience as the number of
+          participating nodes grows. But the core idea is already working as an implementation rather than just an
+          architectural proposal.
+        </p>
+        <p>
+          What interests me most now is how this approach behaves as more machines with different hardware, model
+          configurations and availability patterns join the same workspace.
+        </p>
+
+        <h2 id="current-limitations">10. Current limitations</h2>
+        <p>
+          Swago Bridge is useful today, but it has real limits, and it's better to state them clearly.
+        </p>
+        <ul>
+          <li><strong>Inference capacity is pooled, not GPU memory.</strong> A model that doesn't fit on any single
+            machine still won't run. Adding nodes lets more requests run in parallel, but it doesn't make one request
+            faster.</li>
+          <li><strong>Availability depends on the owners' machines.</strong> Laptops sleep, desktops reboot and home
+            networks drop. A pool made of personal hardware will never be as reliable as a data center.</li>
+          <li><strong>Every request takes an extra hop.</strong> Traffic goes client → coordinator → node → inference
+            engine and back. That adds latency compared with calling a local model directly, which matters most for
+            short prompts.</li>
+          <li><strong>The coordinator is a central point.</strong> Nodes connect to it, so if it goes down, the
+            workspace is unreachable even when every GPU is healthy.</li>
+          <li><strong>Prompts pass through other people's machines.</strong> In a workspace shared between different
+            people, the node owner's machine processes the prompt. Workspaces work best among people who trust each
+            other, and sensitive data needs extra thought.</li>
+          <li><strong>Models must already be available on a node.</strong> Swago Bridge routes to what nodes have
+            installed. It doesn't pull or manage models for you.</li>
+          <li><strong>Model choice is manual.</strong> The client names the model it wants, and the coordinator doesn't
+            yet decide which model suits a given task.</li>
+          <li><strong>Platform coverage is still growing.</strong> The node agent has mostly been used on Windows so
+            far, and other platforms need more real-world testing.</li>
+          <li><strong>Heterogeneous hardware is lightly tested.</strong> I've only had a small number of nodes with
+            different GPUs, so behavior at larger scale is still an open question.</li>
+        </ul>
+
+        <h2 id="future-experiments">11. Future experiments</h2>
+        <p>
+          These are the directions I want to explore next. Some will become features, and some may turn out not to be
+          worth it.
+        </p>
+
+        <h3 id="smarter-routing">Smarter routing</h3>
+        <ul>
+          <li><strong>A router model:</strong> a fast, lightweight layer that picks the right small or medium model for
+            each task, so simple requests don't use a bigger model than they need.</li>
+          <li><strong>A scoring function for node selection:</strong> combining model fit, whether the model is already
+            loaded in VRAM, current load and recent latency, instead of simple availability.</li>
+          <li><strong>Routing decisions as data:</strong> logging each decision with its outcome (latency, tokens,
+            errors) so a learned router can be trained from real traffic later.</li>
+          <li><strong>Cascade routing:</strong> trying a smaller model first and escalating only when the answer looks
+            weak, and measuring whether the savings are worth the extra latency.</li>
+        </ul>
+
+        <h3 id="reliability">Reliability</h3>
+        <ul>
+          <li><strong>Request queuing and backpressure:</strong> what should happen when every node is busy?</li>
+          <li><strong>Failover during streaming:</strong> if a node disappears mid-response, can the request recover
+            cleanly?</li>
+          <li><strong>Behavior under churn:</strong> how the pool performs when nodes join, leave and sleep
+            unpredictably.</li>
+        </ul>
+
+        <h3 id="trust-and-privacy">Trust and privacy</h3>
+        <ul>
+          <li><strong>Finer node-owner controls:</strong> allowlists for which models and which workspace members a node
+            serves.</li>
+          <li><strong>Clearer trust models:</strong> separate setups for a trusted team workspace and a more open shared
+            pool.</li>
+        </ul>
+
+        <h3 id="measurement">Measurement</h3>
+        <ul>
+          <li><strong>Benchmarks:</strong> time to first token, tokens per second and throughput per node, compared
+            against a single machine running the same model.</li>
+          <li><strong>Scale tests:</strong> adding more nodes with different GPUs to see where scheduling starts to
+            break down.</li>
+        </ul>
+
+        <h3 id="longer-term-research">Longer-term research</h3>
+        <ul>
+          <li><strong>Splitting one model across machines:</strong> a different problem from pooling capacity, with its
+            own network and synchronization costs. I'd treat it as a separate experiment rather than a feature.</li>
+        </ul>
+
+        <p>
+          I'd rather learn these things in the open and report what works and what doesn't than promise a roadmap.
+        </p>
+
+        <h2 id="conclusion">Conclusion</h2>
+        <p>
+          Compute is becoming an important resource in AI development, and access to it isn't equal.
+        </p>
+        <p>
+          While large organizations will continue to operate massive GPU infrastructure, there is also an opportunity to
+          make smaller, distributed resources more useful.
+        </p>
+        <p>
+          Many developers already own capable GPUs. Those resources are often isolated, and I think there is an
+          interesting opportunity to connect them in a practical and secure way.
+        </p>
+        <p>
+          <a href="https://sbridge.theswagostack.in/" target="_blank" rel="noopener noreferrer">Swago Bridge</a> is my
+          implementation of that idea. It's live, and I'm learning from it as more machines join.
+        </p>
+        <p>
+          Not by building another cloud provider, but by making locally available GPU resources easier to share among
+          developers.
+        </p>
+
+        <blockquote>
+          The idea is simple. The engineering challenges are not. And that's exactly what makes it interesting to build.
+        </blockquote>
+      </div>
+
+      <!-- Attribution & navigation -->
+      <footer class="article-footer">
+        <p class="article-signoff">
+          — Written by
+          <a href="https://gokulg.space/" target="_blank" rel="noopener noreferrer">Gokul G (Gg)</a>
+          under The Swago Stack.
+        </p>
+
+        <nav class="article-nav" aria-label="Post navigation">
+          <a href="index.html" class="text-link">&larr; All field notes</a>
+          <a href="../index.html#projects" class="text-link text-link--muted">Explore projects</a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <svg class="footer-ridge" viewBox="0 0 960 44" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 42L140 36L240 22L318 33L420 14L492 27L560 8L652 29L745 19L842 35L960 42" stroke="currentColor"
+          stroke-width="1" vector-effect="non-scaling-stroke" />
+      </svg>
+
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">The Swago Stack</span>
+          <p class="footer-note">
+            An independent lab maintained by
+            <a href="https://gokulg.space/" target="_blank" rel="noopener noreferrer">Gokul G</a>.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="index.html">Writing</a>
+          <a href="https://gokul-ceo.github.io/TangoDB/" target="_blank" rel="noopener noreferrer">TangoDB</a>
+          <a href="https://github.com/gokul-ceo/TangoDB" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://gokulg.space/" target="_blank" rel="noopener noreferrer">gokulg.space</a>
+        </div>
+      </div>
+
+      <p class="footer-colophon">
+        &copy; <span id="year">2026</span> The Swago Stack &middot; Keep learning, keep shipping.
+      </p>
+    </div>
+  </footer>
+
+  <script src="../script.js" defer></script>
+</body>
+
+</html>
