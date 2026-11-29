@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <title>Writing — The Swago Stack</title>
+  <meta name="description"
+    content="Field notes, systems deep-dives, and honest build logs from The Swago Stack — written directly in plain HTML.">
+  <meta name="author" content="Gokul G">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://theswagostack.in/blog/">
+  <meta name="theme-color" content="#F8F6EF">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Swago Stack">
+  <meta property="og:title" content="Writing — The Swago Stack">
+  <meta property="og:description"
+    content="Field notes, systems deep-dives, and honest build logs from The Swago Stack.">
+  <meta property="og:url" content="https://theswagostack.in/blog/">
+  <meta property="og:image" content="https://theswagostack.in/assets/mountain-hero.jpg">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Writing — The Swago Stack">
+  <meta name="twitter:description"
+    content="Field notes, systems deep-dives, and honest build logs from The Swago Stack.">
+  <meta name="twitter:image" content="https://theswagostack.in/assets/mountain-hero.jpg">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "The Swago Stack — Writing",
+    "description": "Field notes, systems deep-dives, and honest build logs from The Swago Stack.",
+    "url": "https://theswagostack.in/blog/",
+    "author": {
+      "@type": "Person",
+      "name": "Gokul G",
+      "url": "https://gokulg.space/"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to notes</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand" aria-label="The Swago Stack home">
+        <svg class="brand-mark" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+          <path d="M2 18L10.5 5.5L16.5 13.5L20 9L26 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="21.5" cy="4.2" r="1.6" fill="var(--accent)" />
+        </svg>
+        <span class="brand-name">The Swago Stack</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html#story">Story</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="index.html" aria-current="page">Writing</a>
+        <span class="nav-sep" aria-hidden="true">&middot;</span>
+        <a href="https://gokulg.space/" class="nav-maker" target="_blank" rel="noopener noreferrer">
+          by Gokul G
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <div class="container page-intro-inner">
+        <p class="eyebrow">Field Notes &middot; Plain HTML</p>
+        <h1 class="page-title">Writing from the lab</h1>
+        <p class="page-lead">
+          Notes on problems encountered, systems built from scratch, and lessons learned along the way.
+          Written simply, kept lightweight, and published in the open.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container editorial-grid">
+        <aside class="section-meta">
+          <span class="section-index">2026</span>
+          <h2 class="section-label">Archive</h2>
+          <p class="section-hint">Newest entries first</p>
+        </aside>
+
+        <!-- Add new posts right at the top of this list -->
+        <ol class="posts-list" style="list-style: none; margin: 0; padding: 0;">
+          <li class="post-row">
+            <time class="post-date" datetime="2026-11-29">Nov 29, 2026</time>
+            <div>
+              <h3 class="post-row-title">
+                <a href="always-a-student-starting-the-swago-stack.html">
+                  Always a student: why I started The Swago Stack
+                </a>
+              </h3>
+              <p class="post-row-excerpt">
+                On starting before you feel ready, simply showing up, sharing what you build, and what
+                writing TangoDB from scratch taught me.
+              </p>
+              <div class="post-row-meta">
+                <span>Lab Note</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>4 min read</span>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <svg class="footer-ridge" viewBox="0 0 960 44" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 42L140 36L240 22L318 33L420 14L492 27L560 8L652 29L745 19L842 35L960 42" stroke="currentColor"
+          stroke-width="1" vector-effect="non-scaling-stroke" />
+      </svg>
+
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">The Swago Stack</span>
+          <p class="footer-note">
+            An independent lab maintained by
+            <a href="https://gokulg.space/" target="_blank" rel="noopener noreferrer">Gokul G</a>.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="../index.html">Home</a>
+          <a href="https://gokul-ceo.github.io/TangoDB/" target="_blank" rel="noopener noreferrer">TangoDB</a>
+          <a href="https://github.com/gokul-ceo/TangoDB" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://gokulg.space/" target="_blank" rel="noopener noreferrer">gokulg.space</a>
+        </div>
+      </div>
+
+      <p class="footer-colophon">
+        &copy; <span id="year">2026</span> The Swago Stack &middot; Keep learning, keep shipping.
+      </p>
+    </div>
+  </footer>
+
+  <script src="../script.js" defer></script>
+</body>
+
+</html>
